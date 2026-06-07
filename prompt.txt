@@ -1,0 +1,62 @@
+# Elliott Wave Analyzer - Prompt Original
+
+## Aplicación 1: Next.js Dashboard (Principal)
+Web dashboard en Next.js (App Router + TypeScript) para análisis de Ondas de Elliott para BTC, ETH y Oro (XAUUSD).
+
+### Objetivo
+- Selector de activo: BTC / ETH / Oro
+- Gráfico de precios con Canvas
+- Panel para ejecutar/visualizar análisis de Elliott
+- Lectura estructurada del conteo de ondas: impulsos (1-2-3-4-5) y correcciones (A-B-C)
+- Niveles Fibonacci y proyecciones
+- Historial local de análisis
+
+### Requisitos funcionales
+- **UI/UX**: selector de activo; selector de timeframe (1h/4h/1D/1W); panel "Elliott Settings" con profundidad (bajo/medio/alto), sensibilidad de pivotes (%), opción "Mostrar fibs"; botón "Analizar ondas"
+- **Resultados**: conteo (impulso/corrección), detalle por onda, zonas probable de giro, invalidación y confirmaciones esperadas
+- **Gráficos**: precio con pivotes detectados, segmentos por ondas, líneas/anotaciones con etiquetas (1..5 / A..C) y Fibonacci
+- **Datos**: data provider con datos mockeados, formato candles {time, open, high, low, close}, preparado para conectar a API real
+
+### Algoritmo MVP
+1. Detectar pivotes con swing high/low configurable
+2. Probar secuencias de 6 pivotes alternados para patrón impulso (1-2-3-4-5)
+3. Probar secuencias de 4 pivotes alternados para patrón correctivo (A-B-C)
+4. Puntuar cada candidato con reglas: onda 3 no más corta, onda 2 < 100% retracement, onda 4 no solapa onda 1, relación C/A 0.618-1.618
+5. Seleccionar el conteo con mayor puntuación
+6. Si ningún conteo supera umbral: "No hay claridad suficiente"
+
+### Requisitos técnicos
+- Tailwind CSS + Shadcn UI
+- Estructura modular: src/lib/elliott/types.ts, pivots.ts, fibonacci.ts, countElliott.ts, scoring.ts
+- UI: src/app/page.tsx, src/components/*
+
+---
+
+## Aplicación 2: Python Analyzer (Con señales de trading)
+Python con Streamlit/FastAPI para análisis + generación de señales de trading.
+
+### Lógica de entradas según Elliott
+
+**COMPRA (Long)** cuando:
+- Se confirma el final de una onda correctiva (2, 4, o B) dentro de tendencia alcista superior
+- Se detecta rompimiento del canal de tendencia de la corrección
+- Se completa triángulo contractivo o doble/triple corrección
+- Confirmación por divergencia alcista en RSI o MACD
+
+**VENTA (Short)** cuando:
+- Termina onda impulsiva (3 o 5) en tendencia bajista mayor
+- Se rompe el canal de la onda 4 alcista
+- Se completa zigzag expandido o plano irregular
+- Divergencia bajista en osciladores
+
+### Take Profit / Stop Loss
+- **TP1**: 100% de la onda correctiva previa
+- **TP2**: Extensión Fibonacci 1.618 de onda 1
+- **TP3**: 2.618 o 4.236 de onda 1
+- **SL Long**: por debajo del inicio de la onda 1 + 1 ATR (1.5 ATR para BTC/ETH)
+- **SL Short**: por encima del inicio de la onda A + 1 ATR
+
+### Backtesting
+- Win rate, profit factor, drawdown máximo
+- Filtrar por confianza > 70%
+- Exportar logs CSV
